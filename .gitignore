@@ -1,0 +1,48 @@
+# Composer
+/vendor/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs and runtime
+*.log
+/logs/
+/tmp/
+/runtime/
+
+# PHPUnit
+.phpunit.result.cache
+.phpunit.cache/
+/coverage/
+/build/coverage/
+
+# Static analysis and code style caches
+.php-cs-fixer.cache
+.phpstan.result.cache
+/phpstan-cache/
+/.phpstan/
+.psalm/
+.psalm-cache/
+.phplint.cache
+
+# IDE and editors
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Node (only if a front-end toolchain is added)
+/node_modules/
+npm-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+package-lock.json.bak
