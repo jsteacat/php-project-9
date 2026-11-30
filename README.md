@@ -1,6 +1,7 @@
 # Анализатор страниц (PHP)
 
 [![hexlet-check](https://github.com/jsteacat/php-project-9/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/jsteacat/php-project-9/actions)
+[![lint](https://github.com/jsteacat/php-project-9/actions/workflows/lint.yml/badge.svg)](https://github.com/jsteacat/php-project-9/actions/workflows/lint.yml)
 
 Создадите полноценное веб-приложение, которое выполняет запросы по сети и сохраняет данные в базу данных. Настроите CI и выполните деплой.
 
@@ -9,20 +10,68 @@
 
 ## Стек
 
-- PHP
+- PHP 8.4+ (в Docker-образе — `php:8.4-cli`)
+- Slim 4 + PSR-7 (`slim/psr7`) + PHP-DI + `slim/php-view` (MVC, шаблонизатор)
+- PostgreSQL через `PDO` (`pdo_pgsql`)
+- Guzzle + Symfony DomCrawler — загрузка и разбор проверяемых страниц
+- PHP_CodeSniffer (PSR-12) для линта
+- Bootstrap 5 (CDN) — вёрстка страниц: общий макет, навигация, футер
 
 ## Установка
-
-<!-- Опишите установку: клонирование, зависимости, переменные окружения -->
 
 ```bash
 git clone https://github.com/jsteacat/php-project-9.git
 cd php-project-9
+git switch develop  # рабочая ветка, main — для деплоя на Render
 ```
+
+Локальный PostgreSQL 18 (Postgres.app) — бинарники в `PATH`:
+
+```bash
+export PATH="/Applications/Postgres.app/Contents/Versions/18/bin:$PATH"
+```
+
+Дальше:
+
+```bash
+make setup       # composer install + .env из .env.example
+make db-create   # создаёт базу page_analyzer (createdb)
+```
+
+Переменные окружения — в `.env` (шаблон: `.env.example`):
+
+| Переменная | Назначение |
+|---|---|
+| `APP_DEBUG` | подробные ошибки в ответе |
+| `PORT` | порт встроенного сервера (по умолчанию `8000`) |
+| `APP_URL` | базовый адрес приложения |
+| `DATABASE_URL` | строка подключения в формате `postgres://user:password@host:port/dbname` |
+
+Формат `DATABASE_URL` одинаковый локально и на Render: значение разбирается в DSN для `PDO`. Внешний адрес Render (Dashboard → Connect → External) требует `?sslmode=require`.
 
 ## Использование
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+```bash
+make start     # http://localhost:8000
+make lint      # проверка стиля PSR-12
+make lint-fix  # автоисправление стиля
+make db-psql   # psql на локальной базе
+make db-drop   # удалить локальную базу
+```
+
+База в Docker вместо локального сервера: `make db-docker-start` / `make db-docker-stop`.
+
+Стиль проверяется и в CI: workflow `.github/workflows/lint.yml` запускает `composer lint` на PHP 8.4 при push в любую ветку и в pull request. Без `make` те же проверки доступны как `composer lint` / `composer lint:fix`.
+
+## Деплой на Render
+
+`render.yaml` описывает Blueprint: Docker-сервис из `Dockerfile` и управляемый PostgreSQL.
+
+1. Dashboard → **Blueprints** → **New Blueprint Instance** → этот репозиторий.
+2. Render создаёт базу `page-analyzer-db` и передаёт её строку подключения в `DATABASE_URL` (`fromDatabase: property: connectionString`).
+3. `PORT` Render задаёт сам (по умолчанию `10000`), `make start` слушает `0.0.0.0:$PORT`.
+4. `APP_URL` заполняется вручную после первого деплоя (в Blueprint помечен `sync: false`).
+5. Деплой идёт из ветки `main` (`autoDeployTrigger: commit`); работа — в `develop`.
 
 ---
 
