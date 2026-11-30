@@ -6,6 +6,10 @@
     <file>public</file>
     <file>templates</file>
 
+    <exclude-pattern>*/vendor/*</exclude-pattern>
+    <exclude-pattern>*/node_modules/*</exclude-pattern>
+    <exclude-pattern>*/public/css/*</exclude-pattern>
+
     <arg name="extensions" value="php"/>
     <arg name="colors"/>
     <arg value="p"/>
