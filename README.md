@@ -17,7 +17,7 @@
 - PostgreSQL через `PDO` (`pdo_pgsql`)
 - Guzzle + Symfony DomCrawler — загрузка и разбор проверяемых страниц
 - PHP_CodeSniffer (PSR-12) для линта
-- Tailwind CSS 3 (сборка через npm, CSS — `public/css/app.css`) — вёрстка утилитарными классами
+- Tailwind CSS 4 (`@tailwindcss/cli` + `@tailwindcss/forms`, CSS — `public/assets/css/main.css`) — вёрстка утилитарными классами
 
 ## Установка
 
@@ -55,8 +55,8 @@ make db-create   # создаёт базу page_analyzer (createdb)
 
 ```bash
 make start        # http://localhost:8000
-make assets       # собрать Tailwind CSS в public/css/app.css
-make assets-watch # пересобирать CSS при правках шаблонов
+make build-css    # собрать Tailwind CSS в public/assets/css/main.css
+npx tailwindcss --input assets/css/source.css --output public/assets/css/main.css --watch  # пересборка на каждое сохранение шаблона
 make lint         # проверка стиля PSR-12
 make lint-fix     # автоисправление стиля
 make db-psql      # psql на локальной базе

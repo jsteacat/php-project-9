@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 use DI\ContainerBuilder;
+use Psr\Container\ContainerInterface;
 use Slim\App;
 use Slim\Factory\AppFactory;
+use Slim\Flash\Messages;
 use Slim\Views\PhpRenderer;
 
 $root = dirname(__DIR__);
@@ -13,9 +15,18 @@ if (is_file($root . '/.env')) {
     Dotenv\Dotenv::createImmutable($root)->safeLoad();
 }
 
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 $builder = new ContainerBuilder();
 $builder->addDefinitions([
-    PhpRenderer::class => static fn (): PhpRenderer => new PhpRenderer($root . '/templates/', [], 'layout.php'),
+    Messages::class => static fn (): Messages => new Messages($_SESSION),
+    PhpRenderer::class => static fn (ContainerInterface $container): PhpRenderer => new PhpRenderer(
+        $root . '/templates/',
+        ['flash' => $container->get(Messages::class)],
+        'layout.php',
+    ),
 ]);
 $container = $builder->build();
 

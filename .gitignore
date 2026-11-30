@@ -43,9 +43,9 @@ Desktop.ini
 # Local documentation
 /docs/
 
-# Node (only if a front-end toolchain is added)
+# Node toolchain and the built stylesheet
 /node_modules/
-/public/css/
+/public/assets/css/main.css
 npm-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
