@@ -1,6 +1,7 @@
 # Анализатор страниц (PHP)
 
 [![hexlet-check](https://github.com/jsteacat/php-project-9/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/jsteacat/php-project-9/actions)
+[![lint](https://github.com/jsteacat/php-project-9/actions/workflows/lint.yml/badge.svg)](https://github.com/jsteacat/php-project-9/actions/workflows/lint.yml)
 
 Создадите полноценное веб-приложение, которое выполняет запросы по сети и сохраняет данные в базу данных. Настроите CI и выполните деплой.
 
@@ -14,7 +15,7 @@
 - PostgreSQL через `PDO` (`pdo_pgsql`)
 - Guzzle + Symfony DomCrawler — загрузка и разбор проверяемых страниц
 - PHP_CodeSniffer (PSR-12) для линта
-- Tailwind CSS — утилитарные классы для фронтенда (добавляется на шагах вёрстки)
+- Bootstrap 5 (CDN) — вёрстка страниц: общий макет, навигация, футер
 
 ## Установка
 
@@ -59,6 +60,8 @@ make db-drop   # удалить локальную базу
 ```
 
 База в Docker вместо локального сервера: `make db-docker-start` / `make db-docker-stop`.
+
+Стиль проверяется и в CI: workflow `.github/workflows/lint.yml` запускает `composer lint` на PHP 8.4 при push в любую ветку и в pull request. Без `make` те же проверки доступны как `composer lint` / `composer lint:fix`.
 
 ## Деплой на Render
 

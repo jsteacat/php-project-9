@@ -15,7 +15,7 @@ if (is_file($root . '/.env')) {
 
 $builder = new ContainerBuilder();
 $builder->addDefinitions([
-    PhpRenderer::class => static fn (): PhpRenderer => new PhpRenderer($root . '/templates/'),
+    PhpRenderer::class => static fn (): PhpRenderer => new PhpRenderer($root . '/templates/', [], 'layout.php'),
 ]);
 $container = $builder->build();
 
