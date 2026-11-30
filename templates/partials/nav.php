@@ -3,29 +3,16 @@
 /** Общая навигация: главная и список сайтов. */
 
 ?>
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <div class="container-lg">
-        <a class="navbar-brand" href="/">Анализатор страниц</a>
-        <button
-            class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#navbarNav"
-            aria-controls="navbarNav"
-            aria-expanded="false"
-            aria-label="Toggle navigation"
-        >
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav">
-                <li class="nav-item">
-                    <a class="nav-link active" aria-current="page" href="/">Главная</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/urls">Сайты</a>
-                </li>
-            </ul>
-        </div>
+<nav class="bg-gray-800 text-white shadow">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3">
+        <a class="text-lg font-semibold" href="/">Анализатор страниц</a>
+        <ul class="flex flex-wrap items-center gap-2 text-sm">
+            <li>
+                <a class="rounded px-2 py-1 hover:bg-gray-700" href="/">Главная</a>
+            </li>
+            <li>
+                <a class="rounded px-2 py-1 hover:bg-gray-700" href="/urls">Сайты</a>
+            </li>
+        </ul>
     </div>
 </nav>

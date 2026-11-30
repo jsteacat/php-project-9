@@ -17,7 +17,7 @@
 - PostgreSQL через `PDO` (`pdo_pgsql`)
 - Guzzle + Symfony DomCrawler — загрузка и разбор проверяемых страниц
 - PHP_CodeSniffer (PSR-12) для линта
-- Bootstrap 5 (CDN) — вёрстка страниц: общий макет, навигация, футер
+- Tailwind CSS 3 (сборка через npm, CSS — `public/css/app.css`) — вёрстка утилитарными классами
 
 ## Установка
 
@@ -36,7 +36,7 @@ export PATH="/Applications/Postgres.app/Contents/Versions/18/bin:$PATH"
 Дальше:
 
 ```bash
-make setup       # composer install + .env из .env.example
+make setup       # composer install, сборка CSS, .env из .env.example
 make db-create   # создаёт базу page_analyzer (createdb)
 ```
 
@@ -54,11 +54,13 @@ make db-create   # создаёт базу page_analyzer (createdb)
 ## Использование
 
 ```bash
-make start     # http://localhost:8000
-make lint      # проверка стиля PSR-12
-make lint-fix  # автоисправление стиля
-make db-psql   # psql на локальной базе
-make db-drop   # удалить локальную базу
+make start        # http://localhost:8000
+make assets       # собрать Tailwind CSS в public/css/app.css
+make assets-watch # пересобирать CSS при правках шаблонов
+make lint         # проверка стиля PSR-12
+make lint-fix     # автоисправление стиля
+make db-psql      # psql на локальной базе
+make db-drop      # удалить локальную базу
 ```
 
 База в Docker вместо локального сервера: `make db-docker-start` / `make db-docker-stop`.

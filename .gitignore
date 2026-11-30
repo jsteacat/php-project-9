@@ -45,6 +45,7 @@ Desktop.ini
 
 # Node (only if a front-end toolchain is added)
 /node_modules/
+/public/css/
 npm-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
