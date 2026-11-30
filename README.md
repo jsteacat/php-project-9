@@ -24,7 +24,6 @@
 ```bash
 git clone https://github.com/jsteacat/php-project-9.git
 cd php-project-9
-git switch develop  # рабочая ветка, main — для деплоя на Render
 ```
 
 Локальный PostgreSQL 18 (Postgres.app) — бинарники в `PATH`:
@@ -77,7 +76,7 @@ make db-drop      # удалить локальную базу
 2. **New → Web Service**: этот репозиторий, ветка `main`, Language **Docker**, Dockerfile Path `./Dockerfile`, Instance Type **Free**, регион — тот же, что у базы (Internal URL работает только внутри одного региона).
 3. Environment Variables: `DATABASE_URL` — Internal Database URL целиком, `APP_DEBUG` = `false`, `APP_URL` = адрес сервиса (`https://page-analyzer-bosf.onrender.com`). `PORT` не задавать: Render передаёт его сам (по умолчанию `10000`), `make start` слушает `0.0.0.0:$PORT`.
 4. Advanced: Health Check Path `/`, Auto-Deploy **On Commit**.
-5. Деплой идёт из ветки `main`, работа — в `develop`.
+5. Деплой идёт из ветки `main`.
 
 ---
 
