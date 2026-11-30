@@ -3,12 +3,22 @@ PGHOST ?= 127.0.0.1
 PGPORT ?= 5432
 DB_NAME ?= page_analyzer
 
-setup: ## Install dependencies and create the local env file
+setup: ## Install dependencies, build CSS, and create the local env file
 	composer install
+	npm ci
+	npm run build
 	@test -f .env || cp .env.example .env
 
 build: ## Production build called by the Dockerfile
 	composer install --no-dev --optimize-autoloader
+	npm ci
+	npm run build
+
+assets: ## Build Tailwind CSS into public/css/app.css
+	npm run build
+
+assets-watch: ## Rebuild Tailwind CSS on template changes
+	npm run watch
 
 start: ## Run the app on http://localhost:$(PORT)
 	PHP_CLI_SERVER_WORKERS=5 php -S 0.0.0.0:$(PORT) -t public public/index.php
@@ -34,4 +44,4 @@ lint: ## Check the code style (PSR-12)
 lint-fix: ## Fix the code style automatically
 	./vendor/bin/phpcbf --standard=phpcs.xml
 
-.PHONY: setup build start db-create db-drop db-psql db-docker-start db-docker-stop lint lint-fix
+.PHONY: setup build assets assets-watch start db-create db-drop db-psql db-docker-start db-docker-stop lint lint-fix
