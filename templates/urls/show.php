@@ -2,6 +2,7 @@
 
 /** @var string $title */
 /** @var array{id:int, name:string, created_at:string} $url */
+/** @var list<array{id:int, created_at:string}> $checks */
 ?>
 <div class="mx-auto max-w-3xl rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
     <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">
@@ -21,6 +22,32 @@
                         <?= htmlspecialchars($row[0], ENT_QUOTES, 'UTF-8') ?>
                     </th>
                     <td class="border border-gray-200 px-4 py-2"><?= $row[1] ?></td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+    <form method="post" action="/urls/<?= (int) $url['id'] ?>/checks" class="mt-6">
+        <input
+            type="submit"
+            value="Запустить проверку"
+            class="rounded-lg bg-blue-600 px-8 py-3 text-base font-semibold text-white hover:bg-blue-700"
+        >
+    </form>
+    <h2 class="mt-8 text-2xl font-bold">Проверки</h2>
+    <table data-test="checks" class="mt-4 w-full border-collapse border border-gray-200 bg-white text-left text-sm">
+        <thead>
+            <tr>
+                <th class="border border-gray-200 px-4 py-2">ID</th>
+                <th class="border border-gray-200 px-4 py-2">Дата создания</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($checks as $check) : ?>
+                <tr>
+                    <td class="border border-gray-200 px-4 py-2"><?= (int) $check['id'] ?></td>
+                    <td class="border border-gray-200 px-4 py-2">
+                        <?= htmlspecialchars($check['created_at'], ENT_QUOTES, 'UTF-8') ?>
+                    </td>
                 </tr>
             <?php endforeach; ?>
         </tbody>

@@ -106,6 +106,31 @@ return static function (App $app): void {
         return $renderer->render($response, 'urls/show.php', [
             'title' => 'Сайт: ' . $url['name'],
             'url' => $url,
+            'checks' => $urls->checks((int) $url['id']),
         ]);
     })->setName('urls.show');
+
+    $app->post('/urls/{id}/checks', function (Request $request, Response $response, array $args) use ($app): Response {
+        /** @var UrlRepository $urls */
+        $urls = $app->getContainer()->get(UrlRepository::class);
+
+        $id = $args['id'] ?? '';
+
+        if (! ctype_digit((string) $id)) {
+            throw new HttpNotFoundException($request);
+        }
+
+        $url = $urls->find((int) $id);
+
+        if ($url === null) {
+            throw new HttpNotFoundException($request);
+        }
+
+        $urls->createCheck((int) $url['id']);
+        $app->getContainer()->get(Messages::class)->addMessage('success', 'Страница успешно проверена');
+
+        $location = $app->getRouteCollector()->getRouteParser()->urlFor('urls.show', ['id' => $url['id']]);
+
+        return $response->withStatus(302)->withHeader('Location', $location);
+    })->setName('urls.checks.create');
 };
