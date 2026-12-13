@@ -1,5 +1,9 @@
 <?php
 
+/** @var string $title */
+/** @var array{id:int, name:string, created_at:string} $url */
+/** @var list<array{id:int, status_code:int|null, h1:?string, title:?string, description:?string, created_at:string}> $checks */
+
 $shorten = static function (?string $value): string {
     if ($value === null || $value === '') {
         return '';
@@ -11,10 +15,6 @@ $shorten = static function (?string $value): string {
 
     return mb_substr($value, 0, 200) . '...';
 };
-
-/** @var string $title */
-/** @var array{id:int, name:string, created_at:string} $url */
-/** @var list<array{id:int, status_code:int|null, h1:?string, title:?string, description:?string, created_at:string}> $checks */
 ?>
 <div class="mx-auto max-w-3xl rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
     <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">
