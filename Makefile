@@ -15,11 +15,15 @@ setup: install build-css ## Prepare the app for the tests
 
 build: install build-css ## Build the image on render
 
-start: ## Run the app on http://localhost:$(PORT)
+start: db-schema ## Run the app on http://localhost:$(PORT)
 	PHP_CLI_SERVER_WORKERS=5 php -S 0.0.0.0:$(PORT) -t public public/index.php
 
 db-create: ## Create the local database (createdb from PATH)
 	createdb -h $(PGHOST) -p $(PGPORT) $(DB_NAME) || echo "база $(DB_NAME) уже существует"
+
+db-schema: ## Apply database.sql through PDO (no psql needed, works on Render)
+	@set -a; test -f .env && . ./.env; set +a; php -r 'require "vendor/autoload.php"; App\Database::connect()->exec(file_get_contents("database.sql"));'
+	@echo "schema applied from database.sql"
 
 db-load: ## Load the database schema from database.sql
 	@set -a; . ./.env; set +a; psql -a -d "$$DATABASE_URL" -f database.sql
@@ -42,4 +46,4 @@ lint: ## Check the code style (PSR-12)
 lint-fix: ## Fix the code style automatically
 	./vendor/bin/phpcbf --standard=phpcs.xml
 
-.PHONY: install build-css setup build start db-create db-load db-drop db-psql db-docker-start db-docker-stop lint lint-fix
+.PHONY: install build-css setup build start db-create db-schema db-load db-drop db-psql db-docker-start db-docker-stop lint lint-fix
