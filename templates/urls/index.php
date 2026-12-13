@@ -12,7 +12,6 @@
             <tr>
                 <th class="border border-gray-200 px-4 py-2">ID</th>
                 <th class="border border-gray-200 px-4 py-2">Имя</th>
-                <th class="border border-gray-200 px-4 py-2">Дата создания</th>
                 <th class="border border-gray-200 px-4 py-2">Последняя проверка</th>
                 <th class="border border-gray-200 px-4 py-2">Код ответа</th>
             </tr>
@@ -28,9 +27,6 @@
                         >
                             <?= htmlspecialchars($url['name'], ENT_QUOTES, 'UTF-8') ?>
                         </a>
-                    </td>
-                    <td class="border border-gray-200 px-4 py-2">
-                        <?= htmlspecialchars($url['created_at'], ENT_QUOTES, 'UTF-8') ?>
                     </td>
                     <td class="border border-gray-200 px-4 py-2">
                         <?php if ($url['last_check_at'] !== null) : ?>
