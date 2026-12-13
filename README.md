@@ -48,7 +48,7 @@ make db-create   # создаёт базу page_analyzer (createdb)
 | `APP_URL` | базовый адрес приложения |
 | `DATABASE_URL` | строка подключения в формате `postgresql://user:password@host:port/dbname` |
 
-Формат `DATABASE_URL` одинаковый локально и на Render: значение разбирается в DSN для `PDO`. Внешний адрес Render (база → Connections → External Database URL) требует `?sslmode=require`, внутренний (Internal Database URL) — нет.
+Формат `DATABASE_URL` одинаковый локально, в Docker и на Render: значение разбирается в DSN для `PDO`. В `.env.example` хост — `db` (сервис из `docker-compose.yml`, пользователь `hexlet`). Автопроверка копирует пример в `.env` и подключается из контейнера приложения. Локальный файл `.env` уже есть и не перезаписывается: для Postgres.app там остаётся `127.0.0.1`. Если `.env` создаётся заново через `make setup`, хост в нём нужно заменить на `127.0.0.1`. Внешний адрес Render (база → Connections → External Database URL) требует `?sslmode=require`, внутренний (Internal Database URL) — нет.
 
 ## Использование
 
