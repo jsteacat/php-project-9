@@ -60,7 +60,9 @@ make lint         # проверка стиля PSR-12
 make lint-fix     # автоисправление стиля
 make db-psql      # psql на локальной базе
 make db-drop      # удалить локальную базу
+make db-load      # применить database.sql (таблица urls)
 ```
+Базу создаёт `make db-create`, схему таблицы `urls` — `make db-load`.
 
 База в Docker вместо локального сервера: `make db-docker-start` / `make db-docker-stop`.
 

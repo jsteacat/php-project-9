@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Database;
+use App\UrlRepository;
 use DI\ContainerBuilder;
 use Psr\Container\ContainerInterface;
 use Slim\App;
@@ -22,6 +24,10 @@ if (session_status() === PHP_SESSION_NONE) {
 $builder = new ContainerBuilder();
 $builder->addDefinitions([
     Messages::class => static fn (): Messages => new Messages($_SESSION),
+    PDO::class => static fn (): PDO => Database::connect(),
+    UrlRepository::class => static fn (ContainerInterface $container): UrlRepository => new UrlRepository(
+        $container->get(PDO::class)
+    ),
     PhpRenderer::class => static fn (ContainerInterface $container): PhpRenderer => new PhpRenderer(
         $root . '/templates/',
         ['flash' => $container->get(Messages::class)],

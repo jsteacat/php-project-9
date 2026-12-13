@@ -21,6 +21,9 @@ start: ## Run the app on http://localhost:$(PORT)
 db-create: ## Create the local database (createdb from PATH)
 	createdb -h $(PGHOST) -p $(PGPORT) $(DB_NAME) || echo "база $(DB_NAME) уже существует"
 
+db-load: ## Load the database schema from database.sql
+	@set -a; . ./.env; set +a; psql -a -d "$$DATABASE_URL" -f database.sql
+
 db-drop: ## Drop the local database
 	dropdb -h $(PGHOST) -p $(PGPORT) --if-exists $(DB_NAME)
 
@@ -39,4 +42,4 @@ lint: ## Check the code style (PSR-12)
 lint-fix: ## Fix the code style automatically
 	./vendor/bin/phpcbf --standard=phpcs.xml
 
-.PHONY: install build-css setup build start db-create db-drop db-psql db-docker-start db-docker-stop lint lint-fix
+.PHONY: install build-css setup build start db-create db-load db-drop db-psql db-docker-start db-docker-stop lint lint-fix
