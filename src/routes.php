@@ -47,29 +47,23 @@ return static function (App $app): void {
 
         $normalized = $result['normalized'] ?? '';
 
-        if ($urls->exists($normalized)) {
-            $app->getContainer()->get(Messages::class)->addMessage('error', 'Страница уже существует');
+        $id = $urls->findIdByName($normalized);
+        $message = ['error', 'Страница уже существует'];
 
-            $url = $app->getRouteCollector()->getRouteParser()->urlFor('home');
+        if ($id === null) {
+            try {
+                $id = $urls->create($normalized);
+                $message = ['success', 'Страница успешно добавлена'];
+            } catch (\PDOException $exception) {
+                $id = $exception->getCode() === '23505' ? $urls->findIdByName($normalized) : null;
 
-            return $response->withStatus(302)->withHeader('Location', $url);
-        }
-
-        try {
-            $id = $urls->create($normalized);
-        } catch (\PDOException $exception) {
-            if ($exception->getCode() !== '23505') {
-                throw $exception;
+                if ($id === null) {
+                    throw $exception;
+                }
             }
-
-            $app->getContainer()->get(Messages::class)->addMessage('error', 'Страница уже существует');
-
-            $url = $app->getRouteCollector()->getRouteParser()->urlFor('home');
-
-            return $response->withStatus(302)->withHeader('Location', $url);
         }
 
-        $app->getContainer()->get(Messages::class)->addMessage('success', 'Страница успешно добавлена');
+        $app->getContainer()->get(Messages::class)->addMessage(...$message);
 
         $url = $app->getRouteCollector()->getRouteParser()->urlFor('urls.show', ['id' => $id]);
 

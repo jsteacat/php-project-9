@@ -72,12 +72,13 @@ final class UrlRepository
         ];
     }
 
-    public function exists(string $name): bool
+    public function findIdByName(string $name): ?int
     {
-        $statement = $this->pdo->prepare('SELECT 1 FROM urls WHERE name = :name LIMIT 1');
+        $statement = $this->pdo->prepare('SELECT id FROM urls WHERE name = :name LIMIT 1');
         $statement->execute([':name' => $name]);
+        $id = $statement->fetchColumn();
 
-        return $statement->fetchColumn() !== false;
+        return $id === false ? null : (int) $id;
     }
 
     public function create(string $name): int
