@@ -5,8 +5,8 @@ declare(strict_types=1);
 use App\Database;
 use App\UrlRepository;
 use DI\ContainerBuilder;
+use GuzzleHttp\Client;
 use Psr\Container\ContainerInterface;
-use Slim\App;
 use Slim\Factory\AppFactory;
 use Slim\Flash\Messages;
 use Slim\Views\PhpRenderer;
@@ -24,6 +24,11 @@ if (session_status() === PHP_SESSION_NONE) {
 $builder = new ContainerBuilder();
 $builder->addDefinitions([
     Messages::class => static fn (): Messages => new Messages($_SESSION),
+    Client::class => static fn (): Client => new Client([
+        'timeout' => 10,
+        'connect_timeout' => 5,
+        'http_errors' => false,
+    ]),
     PDO::class => static fn (): PDO => Database::connect(),
     UrlRepository::class => static fn (ContainerInterface $container): UrlRepository => new UrlRepository(
         $container->get(PDO::class)

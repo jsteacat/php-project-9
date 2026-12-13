@@ -13,7 +13,7 @@ final class UrlRepository
     }
 
     /**
-     * @return list<array{id:int, name:string, created_at:string, last_check_at:string|null}>
+     * @return list<array{id:int, name:string, created_at:string, last_check_at:string|null, last_status_code:int|null}>
      */
     public function all(): array
     {
@@ -22,10 +22,16 @@ final class UrlRepository
                 urls.id,
                 urls.name,
                 to_char(urls.created_at, 'YYYY-MM-DD HH24:MI:SS') AS created_at,
-                to_char(MAX(url_checks.created_at), 'YYYY-MM-DD HH24:MI:SS') AS last_check_at
+                to_char(last_check.created_at, 'YYYY-MM-DD HH24:MI:SS') AS last_check_at,
+                last_check.status_code AS last_status_code
             FROM urls
-            LEFT JOIN url_checks ON url_checks.url_id = urls.id
-            GROUP BY urls.id
+            LEFT JOIN LATERAL (
+                SELECT created_at, status_code
+                FROM url_checks
+                WHERE url_checks.url_id = urls.id
+                ORDER BY created_at DESC, id DESC
+                LIMIT 1
+            ) AS last_check ON true
             ORDER BY urls.created_at DESC, urls.id DESC"
         );
         $statement->execute();
@@ -36,6 +42,7 @@ final class UrlRepository
                 'name' => (string) $row['name'],
                 'created_at' => (string) $row['created_at'],
                 'last_check_at' => $row['last_check_at'] !== null ? (string) $row['last_check_at'] : null,
+                'last_status_code' => $row['last_status_code'] !== null ? (int) $row['last_status_code'] : null,
             ],
             $statement->fetchAll()
         );
@@ -82,12 +89,12 @@ final class UrlRepository
     }
 
     /**
-     * @return list<array{id:int, created_at:string}>
+     * @return list<array{id:int, status_code:int|null, created_at:string}>
      */
     public function checks(int $urlId): array
     {
         $statement = $this->pdo->prepare(
-            "SELECT id, to_char(created_at, 'YYYY-MM-DD HH24:MI:SS') AS created_at
+            "SELECT id, status_code, to_char(created_at, 'YYYY-MM-DD HH24:MI:SS') AS created_at
             FROM url_checks
             WHERE url_id = :url_id
             ORDER BY id DESC"
@@ -97,18 +104,22 @@ final class UrlRepository
         return array_map(
             static fn (array $row): array => [
                 'id' => (int) $row['id'],
+                'status_code' => $row['status_code'] !== null ? (int) $row['status_code'] : null,
                 'created_at' => (string) $row['created_at'],
             ],
             $statement->fetchAll()
         );
     }
 
-    public function createCheck(int $urlId): int
+    public function createCheck(int $urlId, int $statusCode): int
     {
         $statement = $this->pdo->prepare(
-            'INSERT INTO url_checks (url_id) VALUES (:url_id) RETURNING id'
+            'INSERT INTO url_checks (url_id, status_code) VALUES (:url_id, :status_code) RETURNING id'
         );
-        $statement->execute([':url_id' => $urlId]);
+        $statement->execute([
+            ':url_id' => $urlId,
+            ':status_code' => $statusCode,
+        ]);
 
         return (int) $statement->fetchColumn();
     }

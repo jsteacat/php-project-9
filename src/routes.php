@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\UrlRepository;
 use App\UrlValidator;
+use GuzzleHttp\Client;
+use GuzzleHttp\Exception\GuzzleException;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\App;
@@ -126,10 +128,22 @@ return static function (App $app): void {
             throw new HttpNotFoundException($request);
         }
 
-        $urls->createCheck((int) $url['id']);
-        $app->getContainer()->get(Messages::class)->addMessage('success', 'Страница успешно проверена');
-
+        /** @var Client $client */
+        $client = $app->getContainer()->get(Client::class);
+        /** @var Messages $flash */
+        $flash = $app->getContainer()->get(Messages::class);
         $location = $app->getRouteCollector()->getRouteParser()->urlFor('urls.show', ['id' => $url['id']]);
+
+        try {
+            $page = $client->request('GET', $url['name']);
+        } catch (GuzzleException) {
+            $flash->addMessage('error', 'Произошла ошибка при проверке, не удалось подключиться');
+
+            return $response->withStatus(302)->withHeader('Location', $location);
+        }
+
+        $urls->createCheck((int) $url['id'], $page->getStatusCode());
+        $flash->addMessage('success', 'Страница успешно проверена');
 
         return $response->withStatus(302)->withHeader('Location', $location);
     })->setName('urls.checks.create');
