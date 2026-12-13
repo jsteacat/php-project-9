@@ -22,7 +22,10 @@ db-create: ## Create the local database (createdb from PATH)
 	createdb -h $(PGHOST) -p $(PGPORT) $(DB_NAME) || echo "база $(DB_NAME) уже существует"
 
 db-schema: ## Apply database.sql through PDO (no psql needed, works on Render)
-	@set -a; test -f .env && . ./.env; set +a; php -r 'require "vendor/autoload.php"; App\Database::connect()->exec(file_get_contents("database.sql"));'
+	@set -a; \
+	if [ -z "$${DATABASE_URL}" ] && [ -f .env ]; then . ./.env; fi; \
+	set +a; \
+	php -r 'require "vendor/autoload.php"; App\Database::connect()->exec(file_get_contents("database.sql"));'
 	@echo "schema applied from database.sql"
 
 db-load: ## Load the database schema from database.sql
