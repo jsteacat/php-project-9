@@ -13,7 +13,7 @@ final class UrlRepository
     }
 
     /**
-     * @return list<array{id:int, name:string, created_at:string, last_check_at:?string}>
+     * @return list<array{id:int, name:string, created_at:string, last_check_at:string|null}>
      */
     public function all(): array
     {

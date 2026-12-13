@@ -1,7 +1,7 @@
 <?php
 
 /** @var string $title */
-/** @var list<array{id:int, name:string, created_at:string, last_check_at:?string}> $urls */
+/** @var list<array{id:int, name:string, created_at:string, last_check_at:string|null}> $urls */
 ?>
 <div class="mx-auto max-w-3xl rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
     <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">
