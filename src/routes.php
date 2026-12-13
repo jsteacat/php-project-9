@@ -38,7 +38,7 @@ return static function (App $app): void {
         $result = $validator->validate($raw);
 
         if ($result['error'] !== null) {
-            return $renderer->render($response->withStatus(200), 'index.php', [
+            return $renderer->render($response->withStatus(422), 'index.php', [
                 'title' => 'Анализатор страниц',
                 'errors' => [$result['error']],
                 'value' => $raw,
