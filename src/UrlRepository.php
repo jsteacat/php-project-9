@@ -89,12 +89,25 @@ final class UrlRepository
     }
 
     /**
-     * @return list<array{id:int, status_code:int|null, created_at:string}>
+     * @return list<array{
+     *     id: int,
+     *     status_code: int|null,
+     *     h1: ?string,
+     *     title: ?string,
+     *     description: ?string,
+     *     created_at: string
+     * }>
      */
     public function checks(int $urlId): array
     {
         $statement = $this->pdo->prepare(
-            "SELECT id, status_code, to_char(created_at, 'YYYY-MM-DD HH24:MI:SS') AS created_at
+            "SELECT
+                id,
+                status_code,
+                h1,
+                title,
+                description,
+                to_char(created_at, 'YYYY-MM-DD HH24:MI:SS') AS created_at
             FROM url_checks
             WHERE url_id = :url_id
             ORDER BY id DESC"
@@ -105,22 +118,44 @@ final class UrlRepository
             static fn (array $row): array => [
                 'id' => (int) $row['id'],
                 'status_code' => $row['status_code'] !== null ? (int) $row['status_code'] : null,
+                'h1' => $row['h1'] !== null ? (string) $row['h1'] : null,
+                'title' => $row['title'] !== null ? (string) $row['title'] : null,
+                'description' => $row['description'] !== null ? (string) $row['description'] : null,
                 'created_at' => (string) $row['created_at'],
             ],
             $statement->fetchAll()
         );
     }
 
-    public function createCheck(int $urlId, int $statusCode): int
-    {
+    public function createCheck(
+        int $urlId,
+        int $statusCode,
+        ?string $h1,
+        ?string $title,
+        ?string $description
+    ): int {
         $statement = $this->pdo->prepare(
-            'INSERT INTO url_checks (url_id, status_code) VALUES (:url_id, :status_code) RETURNING id'
+            'INSERT INTO url_checks (url_id, status_code, h1, title, description)
+            VALUES (:url_id, :status_code, :h1, :title, :description)
+            RETURNING id'
         );
         $statement->execute([
             ':url_id' => $urlId,
             ':status_code' => $statusCode,
+            ':h1' => $this->fit($h1, 255),
+            ':title' => $this->fit($title, 255),
+            ':description' => $description,
         ]);
 
         return (int) $statement->fetchColumn();
+    }
+
+    private function fit(?string $value, int $limit): ?string
+    {
+        if ($value === null || mb_strlen($value) <= $limit) {
+            return $value;
+        }
+
+        return mb_substr($value, 0, $limit);
     }
 }

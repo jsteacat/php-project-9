@@ -2,7 +2,19 @@
 
 /** @var string $title */
 /** @var array{id:int, name:string, created_at:string} $url */
-/** @var list<array{id:int, status_code:int|null, created_at:string}> $checks */
+/** @var list<array{id:int, status_code:int|null, h1:?string, title:?string, description:?string, created_at:string}> $checks */
+
+$shorten = static function (?string $value): string {
+    if ($value === null || $value === '') {
+        return '';
+    }
+
+    if (mb_strlen($value) <= 200) {
+        return $value;
+    }
+
+    return mb_substr($value, 0, 200) . '...';
+};
 ?>
 <div class="mx-auto max-w-3xl rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
     <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">
@@ -39,6 +51,9 @@
             <tr>
                 <th class="border border-gray-200 px-4 py-2">ID</th>
                 <th class="border border-gray-200 px-4 py-2">Код ответа</th>
+                <th class="border border-gray-200 px-4 py-2">h1</th>
+                <th class="border border-gray-200 px-4 py-2">title</th>
+                <th class="border border-gray-200 px-4 py-2">description</th>
                 <th class="border border-gray-200 px-4 py-2">Дата создания</th>
             </tr>
         </thead>
@@ -50,6 +65,15 @@
                         <?php if ($check['status_code'] !== null) : ?>
                             <?= (int) $check['status_code'] ?>
                         <?php endif; ?>
+                    </td>
+                    <td class="border border-gray-200 px-4 py-2">
+                        <?= htmlspecialchars($shorten($check['h1']), ENT_QUOTES, 'UTF-8') ?>
+                    </td>
+                    <td class="border border-gray-200 px-4 py-2">
+                        <?= htmlspecialchars($shorten($check['title']), ENT_QUOTES, 'UTF-8') ?>
+                    </td>
+                    <td class="border border-gray-200 px-4 py-2">
+                        <?= htmlspecialchars($shorten($check['description']), ENT_QUOTES, 'UTF-8') ?>
                     </td>
                     <td class="border border-gray-200 px-4 py-2">
                         <?= htmlspecialchars($check['created_at'], ENT_QUOTES, 'UTF-8') ?>

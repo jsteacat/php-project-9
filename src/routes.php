@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\PageParser;
 use App\UrlRepository;
 use App\UrlValidator;
 use GuzzleHttp\Client;
@@ -142,7 +143,17 @@ return static function (App $app): void {
             return $response->withStatus(302)->withHeader('Location', $location);
         }
 
-        $urls->createCheck((int) $url['id'], $page->getStatusCode());
+        /** @var PageParser $parser */
+        $parser = $app->getContainer()->get(PageParser::class);
+        $parsed = $parser->parse((string) $page->getBody());
+
+        $urls->createCheck(
+            (int) $url['id'],
+            $page->getStatusCode(),
+            $parsed['h1'],
+            $parsed['title'],
+            $parsed['description'],
+        );
         $flash->addMessage('success', 'Страница успешно проверена');
 
         return $response->withStatus(302)->withHeader('Location', $location);
