@@ -27,7 +27,6 @@ $builder->addDefinitions([
     Client::class => static fn (): Client => new Client([
         'timeout' => 10,
         'connect_timeout' => 5,
-        'http_errors' => false,
     ]),
     PDO::class => static fn (): PDO => Database::connect(),
     UrlRepository::class => static fn (ContainerInterface $container): UrlRepository => new UrlRepository(
