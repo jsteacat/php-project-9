@@ -15,7 +15,7 @@ use Slim\Views\PhpRenderer;
 $root = dirname(__DIR__);
 
 if (is_file($root . '/.env')) {
-    Dotenv\Dotenv::createImmutable($root)->safeLoad();
+    Dotenv\Dotenv::createUnsafeImmutable($root)->safeLoad();
 }
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -51,7 +51,7 @@ $container->set(
 
 $app->addBodyParsingMiddleware();
 $app->addErrorMiddleware(
-    filter_var($_ENV['APP_DEBUG'] ?? false, FILTER_VALIDATE_BOOLEAN),
+    filter_var(getenv('APP_DEBUG') ?: false, FILTER_VALIDATE_BOOLEAN),
     true,
     true,
 );

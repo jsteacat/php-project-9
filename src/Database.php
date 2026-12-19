@@ -17,11 +17,7 @@ final class Database
 
     public static function connect(): PDO
     {
-        $url = $_ENV[self::ENV_VARIABLE] ?? getenv(self::ENV_VARIABLE);
-
-        if (!is_string($url) || $url === '') {
-            $url = self::DEFAULT_URL;
-        }
+        $url = getenv(self::ENV_VARIABLE) ?: self::DEFAULT_URL;
 
         $parts = parse_url($url);
 
