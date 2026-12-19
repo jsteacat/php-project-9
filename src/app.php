@@ -9,6 +9,7 @@ use GuzzleHttp\Client;
 use Psr\Container\ContainerInterface;
 use Slim\Factory\AppFactory;
 use Slim\Flash\Messages;
+use Slim\Interfaces\RouteParserInterface;
 use Slim\Views\PhpRenderer;
 
 $root = dirname(__DIR__);
@@ -42,6 +43,11 @@ $container = $builder->build();
 
 AppFactory::setContainer($container);
 $app = AppFactory::create();
+
+$container->set(
+    RouteParserInterface::class,
+    static fn (): RouteParserInterface => $app->getRouteCollector()->getRouteParser()
+);
 
 $app->addBodyParsingMiddleware();
 $app->addErrorMiddleware(

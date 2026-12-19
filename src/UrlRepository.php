@@ -8,7 +8,9 @@ use PDO;
 
 final class UrlRepository
 {
-    public function __construct(private PDO $pdo)
+    private const int FIELD_LENGTH = 255;
+
+    public function __construct(private readonly PDO $pdo)
     {
     }
 
@@ -143,8 +145,8 @@ final class UrlRepository
         $statement->execute([
             ':url_id' => $urlId,
             ':status_code' => $statusCode,
-            ':h1' => $this->fit($h1, 255),
-            ':title' => $this->fit($title, 255),
+            ':h1' => $this->fit($h1, self::FIELD_LENGTH),
+            ':title' => $this->fit($title, self::FIELD_LENGTH),
             ':description' => $description,
         ]);
 

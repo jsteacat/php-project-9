@@ -1,6 +1,8 @@
 <?php
 
-/** Общая навигация: главная и список сайтов. */
+/** @var PhpRenderer $this */
+
+use Slim\Views\PhpRenderer;
 
 ?>
 <nav class="bg-gray-800 text-white shadow">

@@ -2,15 +2,17 @@
 
 /** @var string $title */
 /** @var string $content */
-/** @var \Slim\Flash\Messages|null $flash */
+/** @var Messages|null $flash */
+
+use Slim\Flash\Messages;
 
 $flashMessages = $flash !== null ? $flash->getMessages() : [];
 
-// Наборы классов уведомлений: тип flash-сообщения → цветовая схема.
 $alertClasses = [
-    'error' => 'border-red-300 bg-red-100 text-red-800',
-    'success' => 'border-green-300 bg-green-100 text-green-800',
+    \App\Flash::ERROR => 'border-red-300 bg-red-100 text-red-800',
+    \App\Flash::SUCCESS => 'border-green-300 bg-green-100 text-green-800',
 ];
+
 ?>
 <!DOCTYPE html>
 <html lang="ru">

@@ -6,32 +6,37 @@ namespace App;
 
 final class UrlValidator
 {
-    public function validate(string $raw): array
+    private const int MAX_LENGTH = 255;
+    private const array ALLOWED_SCHEMES = ['http', 'https'];
+    private const string ERROR_EMPTY = 'URL не должен быть пустым';
+    private const string ERROR_INVALID = 'Некорректный URL';
+
+    public function validate(string $raw): UrlValidationResult
     {
         $value = trim($raw);
 
         if ($value === '') {
-            return ['normalized' => null, 'error' => 'URL не должен быть пустым'];
+            return UrlValidationResult::failure(self::ERROR_EMPTY);
         }
 
-        if (mb_strlen($value) > 255) {
-            return ['normalized' => null, 'error' => 'URL превышает 255 символов'];
+        if (mb_strlen($value) > self::MAX_LENGTH) {
+            return UrlValidationResult::failure(sprintf('URL превышает %d символов', self::MAX_LENGTH));
         }
 
         $parts = parse_url($value);
 
         if ($parts === false) {
-            return ['normalized' => null, 'error' => 'Некорректный URL'];
+            return UrlValidationResult::failure(self::ERROR_INVALID);
         }
 
         $scheme = strtolower($parts['scheme'] ?? '');
         $host = $parts['host'] ?? '';
 
-        if (! in_array($scheme, ['http', 'https'], true) || $host === '') {
-            return ['normalized' => null, 'error' => 'Некорректный URL'];
+        if (! in_array($scheme, self::ALLOWED_SCHEMES, true) || $host === '') {
+            return UrlValidationResult::failure(self::ERROR_INVALID);
         }
 
-        return ['normalized' => $this->normalize($parts), 'error' => null];
+        return UrlValidationResult::success($this->normalize($parts));
     }
 
     /**
