@@ -16,27 +16,31 @@ use Slim\Exception\HttpNotFoundException;
 use Slim\Flash\Messages;
 use Slim\Interfaces\RouteParserInterface;
 use Slim\Views\PhpRenderer;
+use Throwable;
 
 final class UrlController
 {
-    private const INDEX_TEMPLATE = 'urls/index.php';
-    private const SHOW_TEMPLATE = 'urls/show.php';
-    private const FORM_TEMPLATE = 'index.php';
-    private const FORM_TITLE = 'Анализатор страниц';
-    private const INDEX_TITLE = 'Сайты';
-    private const SHOW_TITLE_PREFIX = 'Сайт: ';
-    private const LOCATION_HEADER = 'Location';
-    private const UNIQUE_VIOLATION = '23505';
+    private const string INDEX_TEMPLATE = 'urls/index.php';
+    private const string SHOW_TEMPLATE = 'urls/show.php';
+    private const string FORM_TEMPLATE = 'index.php';
+    private const string FORM_TITLE = 'Анализатор страниц';
+    private const string INDEX_TITLE = 'Сайты';
+    private const string SHOW_TITLE_PREFIX = 'Сайт: ';
+    private const string LOCATION_HEADER = 'Location';
+    private const string UNIQUE_VIOLATION = '23505';
 
     public function __construct(
-        private PhpRenderer $renderer,
-        private UrlRepository $urls,
-        private UrlValidator $validator,
-        private Messages $flash,
-        private RouteParserInterface $routeParser,
+        private readonly PhpRenderer $renderer,
+        private readonly UrlRepository $urls,
+        private readonly UrlValidator $validator,
+        private readonly Messages $flash,
+        private readonly RouteParserInterface $routeParser,
     ) {
     }
 
+    /**
+     * @throws Throwable
+     */
     public function index(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
     {
         return $this->renderer->render($response, self::INDEX_TEMPLATE, [
@@ -45,6 +49,9 @@ final class UrlController
         ]);
     }
 
+    /**
+     * @throws Throwable
+     */
     public function store(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
     {
         $raw = (string) ($request->getParsedBody()['url'] ?? '');
@@ -90,6 +97,9 @@ final class UrlController
         );
     }
 
+    /**
+     * @throws Throwable
+     */
     public function show(ServerRequestInterface $request, ResponseInterface $response, array $args): ResponseInterface
     {
         $url = $this->findUrl($request, $args);
@@ -109,7 +119,7 @@ final class UrlController
     {
         $id = $args['id'] ?? '';
 
-        if (! ctype_digit((string) $id)) {
+        if (! ctype_digit($id)) {
             throw new HttpNotFoundException($request);
         }
 

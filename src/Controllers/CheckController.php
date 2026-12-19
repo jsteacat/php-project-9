@@ -19,15 +19,15 @@ use Slim\Interfaces\RouteParserInterface;
 
 final class CheckController
 {
-    private const LOCATION_HEADER = 'Location';
-    private const HTTP_METHOD_GET = 'GET';
+    private const string LOCATION_HEADER = 'Location';
+    private const string HTTP_METHOD_GET = 'GET';
 
     public function __construct(
-        private UrlRepository $urls,
-        private Client $client,
-        private PageParser $parser,
-        private Messages $flash,
-        private RouteParserInterface $routeParser,
+        private readonly UrlRepository $urls,
+        private readonly Client $client,
+        private readonly PageParser $parser,
+        private readonly Messages $flash,
+        private readonly RouteParserInterface $routeParser,
     ) {
     }
 
